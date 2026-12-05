@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Matematik Arenası
+Comment=Matematik Arenası (kurulumsuz başlatıcı)
+# Exec ve Icon satırlarındaki yolu, bu klasörü koyduğunuz yere göre düzeltin
+Exec=sh -c '"$HOME/MatematikArenasi/baslaticilar/matematik-arenasi.sh"'
+Icon=/home/KULLANICI/MatematikArenasi/baslaticilar/arena.png
+Terminal=false
+Categories=Education;

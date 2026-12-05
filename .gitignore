@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.gradle/
+build/
+!electron/build/
+local.properties
+*.jks

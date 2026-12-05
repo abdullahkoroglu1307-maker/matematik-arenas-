@@ -1,0 +1,103 @@
+# Matematik Arenası uygulamalarını derler: Windows (.exe), Linux (AppImage + .deb), Android (.apk)
+# Çalıştırma: GitHub'da Actions → "Uygulamaları derle" → Run workflow   (ya da v1.0.1 gibi bir etiket gönderin)
+# Adres: electron/varsayilan-adres.txt (isteğe bağlı olarak ARENA_URL değişkeniyle değiştirilebilir)
+name: Uygulamaları derle
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  masaustu:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            komut: dist:win
+            ad: windows
+          - os: ubuntu-latest
+            komut: dist:linux
+            ad: linux
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: electron
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Varsayılan adresi yaz
+        shell: bash
+        run: if [ -n "${{ vars.ARENA_URL }}" ]; then printf '%s' "${{ vars.ARENA_URL }}" > varsayilan-adres.txt; fi
+      - name: Sürüm numarası
+        shell: bash
+        run: npm version --no-git-tag-version "1.0.${{ github.run_number }}" --allow-same-version
+      - run: npm install --no-audit --no-fund
+      - run: npm run ${{ matrix.komut }} -- --publish never
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MatematikArenasi-${{ matrix.ad }}
+          path: |
+            electron/dist/*.exe
+            electron/dist/*.AppImage
+            electron/dist/*.deb
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: İmza anahtarı (varsa)
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/arena.jks"; echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/arena.jks" >> "$GITHUB_ENV"; fi
+      - name: APK derle
+        working-directory: android
+        env:
+          ARENA_URL: ${{ vars.ARENA_URL }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
+      - name: Adlandır
+        run: cp android/app/build/outputs/apk/release/app-release.apk "MatematikArenasi-1.0.${{ github.run_number }}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MatematikArenasi-android
+          path: MatematikArenasi-*.apk
+          if-no-files-found: error
+
+  yayinla:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [masaustu, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: cikti
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: cikti/*
+          body: |
+            Matematik Arenası uygulamaları.
+            • Windows: Matematik-Arenasi-Kurulum-….exe (kurulum) ya da …Tasinabilir….exe (kurulumsuz)
+            • Linux: .AppImage (çalıştırılabilir yapıp açın) ya da .deb
+            • Android: .apk (Bilinmeyen kaynaklara izin verip yükleyin)
+            Uygulama içeriği, Apps Script'te her yeni sürüm dağıtıldığında kendiliğinden güncellenir.

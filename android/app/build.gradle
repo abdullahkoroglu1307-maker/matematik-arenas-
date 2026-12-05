@@ -1,0 +1,50 @@
+plugins { id "com.android.application" }
+
+// Varsayılan adres: electron/varsayilan-adres.txt (ya da ARENA_URL değişkeni; GitHub → Settings → Variables).
+// Boş bırakılırsa uygulama ilk açılışta adresi sorar.
+def adresDosyasi = rootProject.file("../electron/varsayilan-adres.txt")
+def arenaUrl = (System.getenv("ARENA_URL") ?: "").trim()
+if (!arenaUrl && adresDosyasi.exists()) arenaUrl = adresDosyasi.text.trim()
+def surumKodu = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+
+android {
+    namespace "tr.okul.matematikarenasi"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "tr.okul.matematikarenasi"
+        minSdk 24
+        targetSdk 34
+        versionCode surumKodu
+        versionName "1.0." + surumKodu
+        resValue "string", "default_url", arenaUrl
+    }
+
+    signingConfigs {
+        // Kalıcı imza: GitHub Secrets'ta ANDROID_KEYSTORE_B64 varsa o kullanılır (güncellemelerde
+        // "uygulama yüklenmedi" hatası olmaması için). Yoksa hata ayıklama imzası kullanılır.
+        kalici {
+            def ks = System.getenv("ANDROID_KEYSTORE_FILE")
+            if (ks && new File(ks).exists()) {
+                storeFile file(ks)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            def ks = System.getenv("ANDROID_KEYSTORE_FILE")
+            signingConfig = (ks && new File(ks).exists()) ? signingConfigs.kalici : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildFeatures { resValues true }
+}

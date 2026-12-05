@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Matematik Arenası · Kurulum</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: linear-gradient(160deg, #1e3a8a, #6d28d9); font: 17px/1.5 system-ui, "Segoe UI", sans-serif; color: #fff; }
+  .k { background: rgba(15, 23, 42, .85); border-radius: 20px; padding: 32px 36px; width: min(640px, 92vw); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  p { color: #cbd5e1; margin: 8px 0; }
+  input { width: 100%; box-sizing: border-box; font: inherit; padding: 12px 14px; border-radius: 12px; border: 2px solid #475569; background: #0f172a; color: #fff; margin: 12px 0 6px; }
+  input:focus { outline: none; border-color: #facc15; }
+  button { font: inherit; font-weight: 700; padding: 12px 22px; border: 0; border-radius: 12px; background: #facc15; color: #1e293b; cursor: pointer; }
+  .h { color: #fca5a5; min-height: 1.5em; }
+  ol { color: #cbd5e1; padding-left: 20px; }
+  .s { font-size: 13px; color: #94a3b8; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="k">
+  <h1>Matematik Arenası</h1>
+  <p>Uygulamanın açacağı web uygulaması adresini bir kez girin. Sonraki açılışlarda doğrudan açılır.</p>
+  <ol>
+    <li>Apps Script'te <b>Dağıt → Dağıtımları yönet</b>'e gidin.</li>
+    <li>Web uygulamasının <b>/exec</b> ile biten adresini kopyalayıp aşağıya yapıştırın.</li>
+  </ol>
+  <input id="u" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false" autofocus>
+  <div class="h" id="h"></div>
+  <button id="b">Kaydet ve aç</button>
+  <p class="s">Adresi sonradan değiştirmek için uygulamada <b>Ctrl + Shift + A</b>. Yenilemek için <b>F5</b>, tam ekran için <b>F11</b>. <span id="v"></span></p>
+</div>
+<script>
+  const u = document.getElementById("u"), h = document.getElementById("h");
+  window.arena.adres().then(a => { if (a) u.value = a; });
+  window.arena.surum().then(v => { document.getElementById("v").textContent = "Sürüm " + v; });
+  async function kaydet() { h.textContent = ""; const r = await window.arena.kaydet(u.value); if (!r.ok) h.textContent = r.hata; }
+  document.getElementById("b").onclick = kaydet;
+  u.addEventListener("keydown", e => { if (e.key === "Enter") kaydet(); });
+</script>
+</body>
+</html>
