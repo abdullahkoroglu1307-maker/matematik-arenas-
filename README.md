@@ -27,7 +27,7 @@ Uygulamalar, Apps Script web uygulamasının adresini **tarayıcı menüsü olma
      - `.apk` dosyasını telefona/tablete atın.
      - Ayarlar → "Bilinmeyen kaynaklardan yükleme"ye izin verin ve dosyayı kurun.
 
-Kalıcı bir indirme sayfası isterseniz `v1.0.0` gibi bir etiket (tag) gönderin. Dosyalar **Releases** sayfasında yayımlanır.
+Her derlemenin dosyaları ayrıca deponun **Releases** sayfasında yayımlanır; en güncel indirme bağlantısı: `…/releases/latest`.
 
 ### Android imzası (isteğe bağlı)
 Kalıcı bir imza anahtarı tanımlanmazsa APK her derlemede farklı bir hata ayıklama imzası alır. Bu durumda uygulama kabuğunu güncellemek için önce eski uygulamayı kaldırmak gerekir. İçerik güncellemeleri bundan etkilenmez, çünkü onlar Apps Script'ten gelir.

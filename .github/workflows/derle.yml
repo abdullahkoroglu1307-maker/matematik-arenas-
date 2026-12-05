@@ -1,12 +1,13 @@
 # Matematik Arenası uygulamalarını derler: Windows (.exe), Linux (AppImage + .deb), Android (.apk)
-# Çalıştırma: GitHub'da Actions → "Uygulamaları derle" → Run workflow   (ya da v1.0.1 gibi bir etiket gönderin)
+# Uygulama dosyaları değişip main'e gönderildiğinde (ya da Actions → Run workflow ile) derlenir ve Releases'a yüklenir.
 # Adres: electron/varsayilan-adres.txt (isteğe bağlı olarak ARENA_URL değişkeniyle değiştirilebilir)
 name: Uygulamaları derle
 
 on:
   workflow_dispatch:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: ["electron/**", "android/**", ".github/workflows/**"]
 
 permissions:
   contents: write
@@ -84,7 +85,6 @@ jobs:
           if-no-files-found: error
 
   yayinla:
-    if: startsWith(github.ref, 'refs/tags/v')
     needs: [masaustu, android]
     runs-on: ubuntu-latest
     steps:
@@ -94,6 +94,9 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Matematik Arenası 1.0.${{ github.run_number }}
+          make_latest: true
           files: cikti/*
           body: |
             Matematik Arenası uygulamaları.
