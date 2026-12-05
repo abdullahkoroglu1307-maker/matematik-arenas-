@@ -4,7 +4,10 @@
   "version": "1.0.0",
   "description": "Matematik Arenası masaüstü uygulaması (Windows / Linux). İçerik her dağıtımda otomatik güncellenir.",
   "main": "main.js",
-  "author": "Matematik Arenası",
+  "author": {
+    "name": "Matematik Arenası",
+    "email": "matematik.arenasi@example.com"
+  },
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
@@ -19,9 +22,25 @@
     "appId": "tr.okul.matematikarenasi",
     "productName": "Matematik Arenası",
     "artifactName": "Matematik-Arenasi-${version}-${os}-${arch}.${ext}",
-    "files": ["main.js", "preload.js", "kurulum.html", "baglanti-yok.html", "varsayilan-adres.txt", "build/icon.png"],
-    "directories": { "buildResources": "build", "output": "dist" },
-    "win": { "target": ["nsis", "portable"], "icon": "build/icon.png" },
+    "files": [
+      "main.js",
+      "preload.js",
+      "kurulum.html",
+      "baglanti-yok.html",
+      "varsayilan-adres.txt",
+      "build/icon.png"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
@@ -30,14 +49,32 @@
       "shortcutName": "Matematik Arenası",
       "artifactName": "Matematik-Arenasi-Kurulum-${version}.${ext}"
     },
-    "portable": { "artifactName": "Matematik-Arenasi-Tasinabilir-${version}.${ext}" },
+    "portable": {
+      "artifactName": "Matematik-Arenasi-Tasinabilir-${version}.${ext}"
+    },
     "linux": {
-      "target": ["AppImage", "deb"],
+      "target": [
+        "AppImage",
+        "deb"
+      ],
       "icon": "build/icon.png",
       "category": "Education",
       "maintainer": "Matematik Arenası <okul@example.com>",
       "synopsis": "Matematik Arenası"
     },
-    "deb": { "depends": ["libnss3", "libgtk-3-0", "libxss1", "libasound2 | libasound2t64"] }
+    "deb": {
+      "depends": [
+        "libnss3",
+        "libgtk-3-0",
+        "libxss1",
+        "libasound2 | libasound2t64"
+      ]
+    },
+    "publish": null
+  },
+  "homepage": "https://github.com/abdullahkoroglu1307-maker/matematik-arenas-",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/abdullahkoroglu1307-maker/matematik-arenas-.git"
   }
 }
