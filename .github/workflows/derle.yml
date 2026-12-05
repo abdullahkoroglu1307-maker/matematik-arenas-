@@ -40,9 +40,17 @@ jobs:
         shell: bash
         run: npm version --no-git-tag-version "1.0.${{ github.run_number }}" --allow-same-version
       - run: npm install --no-audit --no-fund
-      - run: npm run ${{ matrix.komut }} -- --publish never
+      - name: Derle
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm run ${{ matrix.komut }} -- --publish never > derleme.log 2>&1 || {
+            cat derleme.log
+            grep -iE "error|⨯|cannot|failed" derleme.log | tail -8 | while IFS= read -r L; do echo "::error title=derleme::${L//%/%25}"; done
+            echo "::error title=son satirlar::$(tail -25 derleme.log | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')"
+            exit 1; }
+          cat derleme.log
       - uses: actions/upload-artifact@v4
         with:
           name: MatematikArenasi-${{ matrix.ad }}
